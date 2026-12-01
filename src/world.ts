@@ -14,7 +14,7 @@ export class WorldScene extends Phaser.Scene {
   private keys!:Record<string,Phaser.Input.Keyboard.Key>;
   private player!:Phaser.GameObjects.Container;
   private grassZones=[{x:4,y:18,w:7,h:6},{x:27,y:18,w:8,h:6},{x:11,y:3,w:5,h:3},{x:30,y:5,w:6,h:5},{x:5,y:24,w:7,h:3}];
-  private cooldown=0; private coins=100; private orbs=5; private party:OwnedPokemon[]=[];
+  private touchX=0; private touchY=0; private cooldown=0; private coins=100; private orbs=5; private party:OwnedPokemon[]=[];
   private wild:OwnedPokemon|null=null; private playerHp=30; private busy=false;
   private toast!:Phaser.GameObjects.Text; private toastTimer?:Phaser.Time.TimerEvent;
   private mapWidth=40; private mapHeight=30;
@@ -25,7 +25,7 @@ export class WorldScene extends Phaser.Scene {
     this.keys=this.input.keyboard!.addKeys("W,A,S,D,SPACE") as Record<string,Phaser.Input.Keyboard.Key>;
     this.toast=this.add.text(384,28,"",{fontFamily:"Arial",fontSize:"15px",color:"#fff",backgroundColor:"#173322dd",padding:{x:10,y:7}}).setOrigin(.5).setDepth(9999);
     this.cameras.main.setBounds(0,0,this.mapWidth*32,this.mapHeight*32).startFollow(this.player,true,.12,.12);
-    this.input.keyboard!.on("keydown-SPACE",()=>this.interact());this.notice("Explore o vale! Procure Pokémon na grama.");this.updateUI();
+    this.input.keyboard!.on("keydown-SPACE",()=>this.interact());this.bindTouchControls();this.notice("Explore o vale! Procure Pokémon na grama.");this.updateUI();
   }
   private paintMap(){
     const g=this.add.graphics();
@@ -42,8 +42,20 @@ export class WorldScene extends Phaser.Scene {
   private tree(x:number,y:number){const px=x*32,py=y*32,t=this.add.graphics();t.fillStyle(0x6b4930);t.fillRect(px+13,py+18,7,12);t.fillStyle(0x285e3b);t.fillCircle(px+16,py+13,15);t.fillStyle(0x3b8049);t.fillCircle(px+8,py+10,10);t.fillCircle(px+22,py+9,10);t.fillStyle(0x5b9e58);t.fillCircle(px+15,py+6,7);t.setDepth(py+32);}
   private house(x:number,y:number,label:string){const h=this.add.graphics();h.fillStyle(0xdbc99b);h.fillRect(x,y+18,128,80);h.fillStyle(0x8b5545);h.fillRect(x+4,y+50,120,48);h.fillStyle(0x9e6850);h.fillTriangle(x-8,y+22,x+64,y-24,x+136,y+22);h.fillStyle(0x684333);h.fillRect(x+54,y+57,22,41);h.fillStyle(0x9ed1db);h.fillRect(x+15,y+45,22,20);h.fillRect(x+90,y+45,22,20);this.add.text(x+64,y+3,label,{fontFamily:"Arial",fontSize:"9px",color:"#fff",backgroundColor:"#603d2b",padding:{x:4,y:2}}).setOrigin(.5);}
   private makePlayer(){const shadow=this.add.ellipse(0,12,20,8,0x244c30,.35);const body=this.add.rectangle(0,0,18,22,0x2d73c8).setStrokeStyle(2,0x17416c);const head=this.add.circle(0,-13,10,0xf0c19b).setStrokeStyle(1,0x8e5e49);const cap=this.add.rectangle(0,-21,19,5,0xe04f4b).setStrokeStyle(1,0x873c3b);const eyes=[this.add.circle(-3,-14,1.5,0x302a26),this.add.circle(3,-14,1.5,0x302a26)];const bag=this.add.rectangle(10,1,5,10,0xefa443);this.player=this.add.container(20*32,15*32,[shadow,body,bag,head,cap,...eyes]).setDepth(15*32);}
-  update(_:number,delta:number){if(this.wild)return;let dx=0,dy=0;const kb=this.cursors;if(kb.left.isDown||this.keys.A.isDown)dx=-1;else if(kb.right.isDown||this.keys.D.isDown)dx=1;if(kb.up.isDown||this.keys.W.isDown)dy=-1;else if(kb.down.isDown||this.keys.S.isDown)dy=1;if(dx&&dy){dx*=.707;dy*=.707;}if(dx||dy){const nx=Phaser.Math.Clamp(this.player.x+dx*160*delta/1000,64,(this.mapWidth-2)*32),ny=Phaser.Math.Clamp(this.player.y+dy*160*delta/1000,64,(this.mapHeight-2)*32);if(!this.blocked(nx,ny)){this.player.setPosition(nx,ny);this.player.setDepth(ny+16);}this.cooldown=Math.max(0,this.cooldown-delta);if(this.cooldown<=0&&this.inGrass(this.player.x,this.player.y)&&Math.random()<.009){this.cooldown=3500;void this.encounter();}}else this.cooldown=Math.max(0,this.cooldown-delta);}
-  private blocked(x:number,y:number){const tx=Math.floor(x/32),ty=Math.floor(y/32);if(tx<1||ty<1||tx>=this.mapWidth-1||ty>=this.mapHeight-1)return true;if(((x-8*32)/(3.5*32))**2+((y-7*32)/(2*32))**2<1)return true;if(tx>=15&&tx<=18&&ty>=8&&ty<=12)return true;if(tx>=25&&tx<=28&&ty>=8&&ty<=12)return true;return false;}
+  update(_:number,delta:number){if(this.wild)return;let dx=0,dy=0;const kb=this.cursors;if(kb.left.isDown||this.keys.A.isDown)dx=-1;else if(kb.right.isDown||this.keys.D.isDown)dx=1;if(kb.up.isDown||this.keys.W.isDown)dy=-1;else if(kb.down.isDown||this.keys.S.isDown)dy=1;if(this.touchX||this.touchY){dx=this.touchX;dy=this.touchY;}if(dx&&dy){dx*=.707;dy*=.707;}if(dx||dy){const nx=Phaser.Math.Clamp(this.player.x+dx*160*delta/1000,64,(this.mapWidth-2)*32),ny=Phaser.Math.Clamp(this.player.y+dy*160*delta/1000,64,(this.mapHeight-2)*32);if(!this.blocked(nx,ny)){this.player.setPosition(nx,ny);this.player.setDepth(ny+16);}this.cooldown=Math.max(0,this.cooldown-delta);if(this.cooldown<=0&&this.inGrass(this.player.x,this.player.y)&&Math.random()<.009){this.cooldown=3500;void this.encounter();}}else this.cooldown=Math.max(0,this.cooldown-delta);}
+  private bindTouchControls(){
+    const controls:Record<string,[number,number]>={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+    Object.entries(controls).forEach(([direction,vector])=>{
+      const button=document.querySelector<HTMLButtonElement>(`[data-direction="${direction}"]`);
+      if(!button)return;
+      const press=(event:Event)=>{event.preventDefault();this.touchX=vector[0];this.touchY=vector[1];};
+      const release=()=>{if(this.touchX===vector[0]&&this.touchY===vector[1]){this.touchX=0;this.touchY=0;}};
+      button.addEventListener("pointerdown",press);button.addEventListener("pointerup",release);button.addEventListener("pointerleave",release);button.addEventListener("pointercancel",release);
+    });
+    const interact=document.querySelector<HTMLButtonElement>("[data-touch-interact]");
+    interact?.addEventListener("pointerdown",e=>{e.preventDefault();this.interact();});
+  }
+  private blocked(x:number,y:number){const tx=Math.floor(x/32),ty=Math.floor(y/32);if(tx<1||ty<1||tx>=this.mapWidth-1||ty>=this.mapHeight-1)return true;if(((x-8*32)/(3.5*32))**2+((y-7*32)/(2*32))**2<1)return true;if(tx>=15&&tx<=18&&ty>=8&&ty<=12)return true;if(tx>=25&&tx<=28&&ty>=8&&ty<=12)return true;const edge=tx<2||ty<2||tx>this.mapWidth-3||ty>this.mapHeight-3;const cluster=(tx*13+ty*17)%37===0&&!(tx>14&&tx<26&&ty>10&&ty<20);return edge||cluster;}
   private inGrass(x:number,y:number){return this.grassZones.some(p=>x/32>=p.x&&x/32<p.x+p.w&&y/32>=p.y&&y/32<p.y+p.h);}
   private interact(){if(this.wild)return;if(this.inGrass(this.player.x,this.player.y))void this.encounter();else this.notice("Entre na grama alta para encontrar Pokémon!");}
   private async encounter(){if(this.wild)return;this.notice("Procurando Pokémon...");try{const id=Phaser.Math.Between(1,151);let data=cache.get(id);if(!data){let response=await fetch(POKEAPI+"/pokemon/"+id);if(!response.ok)response=await fetch("https://pokeapi.co/api/v2/pokemon/"+id);if(!response.ok)throw new Error("PokéAPI unavailable");data=await response.json() as Pokemon;cache.set(id,data);}this.wild={data,level:Phaser.Math.Between(2,5),hp:Math.max(10,data.stats.find(s=>s.stat.name==="hp")?.base_stat??20),maxHp:Math.max(10,data.stats.find(s=>s.stat.name==="hp")?.base_stat??20)};this.playerHp=30;this.busy=false;this.renderBattle();}catch{this.notice("Não consegui carregar o Pokémon. Tente novamente.");}}
