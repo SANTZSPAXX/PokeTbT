@@ -1,45 +1,26 @@
-# PokeTbT — MMORPG Online
+# PokeTbT — Browser RPG Prototype
 
-> Projeto de RPG online multiplayer inspirado em MMORPGs de criaturas, com mundo persistente, captura, combate, economia entre jogadores e integração futura com blockchain.
+A playable starter browser prototype built with Phaser and TypeScript, with Cloudflare Worker/D1/Durable Object scaffolding.
 
-## Visão
+## Local run
+1. Install Node.js 20+.
+2. Run `npm install`.
+3. Run `npm run dev`.
+4. Move with WASD or arrows. Walk into tall grass for random encounters; press Space to interact. In encounters, attack, attempt capture, or flee.
 
-Construir um MMORPG acessível pelo navegador, com client web, backend autoritativo e infraestrutura Cloudflare. O jogo terá progressão, criaturas colecionáveis, exploração, PvE/PvP, guildas, eventos, mercado e uma economia de ativos negociáveis.
+## Prototype features
+- Procedurally drawn pixel-style map, no licensed artwork.
+- Player movement and camera follow.
+- Tall grass zones and random encounters.
+- Original placeholder creatures Folhito, Brasafo and Aquabit.
+- Basic attack/capture/flee loop, coins, capture orbs, party UI.
+- Responsive web layout.
 
-## Stack planejada
+## Cloudflare scaffold
+Worker at `cloudflare/worker.ts`, D1 schema at `cloudflare/migrations/0001_init.sql`, and Durable Object map-room skeleton. Set up D1 and replace the placeholder database ID in `wrangler.toml` before deploying.
 
-- **Frontend/game client:** TypeScript + Phaser (renderização 2D)
-- **Web:** Cloudflare Pages
-- **API/backend:** Cloudflare Workers
-- **Multiplayer realtime:** WebSocket + Durable Objects (instâncias/mapas)
-- **Banco principal:** Cloudflare D1
-- **Cache/config:** Cloudflare KV (quando adequado)
-- **Assets:** Cloudflare R2
-- **Código e CI:** GitHub + GitHub Actions
+## Build
+`npm run build`
 
-## Etapas
-
-1. Fundação: estrutura de projeto, client, movimentação, mapa e câmera.
-2. Conta: autenticação, personagem e persistência.
-3. Mundo: mapas, NPCs, criaturas e spawn.
-4. Gameplay: captura, inventário, combate, experiência e evolução.
-5. Multiplayer: estado sincronizado, chat e grupos.
-6. Economia: moeda do jogo, trade seguro, loja e marketplace.
-7. Blockchain: desenho de ativos, carteira e smart contracts em testnet; revisão de segurança e legal antes de valores reais.
-8. Conteúdo: quests, bosses, guildas, temporadas e expansão do mundo.
-
-## Princípios de segurança
-
-- O servidor é a autoridade para inventário, combate, drops, moeda e transações.
-- O client não pode decidir recompensas, saldo ou propriedade.
-- Trade e marketplace devem ser atômicos, auditáveis e protegidos contra replay/duplicação.
-- Segredos e chaves nunca devem ser enviados ao client nem commitados no Git.
-- A integração blockchain começa em testnet e não deve custodiar chaves privadas dos jogadores.
-
-## Nota de propriedade intelectual
-
-Para distribuição comercial, o projeto deve usar criaturas, nomes, sprites, mapas, músicas e marcas originais, salvo licenças e autorizações aplicáveis. A inspiração em jogos do gênero não autoriza copiar Pokémon ou assets protegidos.
-
-## Status
-
-Planejamento inicial — repositório recém-criado, ainda sem implementação de gameplay.
+## IP note
+For commercial release, create a distinct original creature universe and use properly licensed assets. The current prototype uses temporary emojis and drawn shapes.
