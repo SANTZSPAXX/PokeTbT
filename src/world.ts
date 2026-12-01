@@ -21,8 +21,11 @@ export class WorldScene extends Phaser.Scene {
   private toast!:Phaser.GameObjects.Text; private toastTimer?:Phaser.Time.TimerEvent;
   private mapWidth=40; private mapHeight=30;
   constructor(){super("WorldScene");}
+  preload(){
+    this.roamingIds.forEach(id=>this.load.image("roamer-"+id,"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/"+id+".png"));
+  }
   create(){
-    this.paintMap();this.makePlayer();
+    this.paintMap();this.makePlayer();this.createRoamers();
     this.cursors=this.input.keyboard!.createCursorKeys();
     this.keys=this.input.keyboard!.addKeys("W,A,S,D,SPACE") as Record<string,Phaser.Input.Keyboard.Key>;
     this.toast=this.add.text(384,28,"",{fontFamily:"Arial",fontSize:"15px",color:"#fff",backgroundColor:"#173322dd",padding:{x:10,y:7}}).setOrigin(.5).setDepth(9999);
