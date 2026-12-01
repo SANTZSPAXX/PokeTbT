@@ -1,0 +1,17 @@
+name = "poketbt-api"
+main = "cloudflare/worker.ts"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "GAME_DB"
+database_name = "poketbt"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "cloudflare/migrations"
+
+[[durable_objects.bindings]]
+name = "MAPS"
+class_name = "MapRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["MapRoom"]
